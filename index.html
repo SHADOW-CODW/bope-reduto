@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOPE WL - Reduto RP | Recrutamento & Alto Comando</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        tactical: ['Cinzel', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bope: {
+                            black: '#070809',
+                            dark: '#0f1114',
+                            panel: '#15181d',
+                            border: '#252a32',
+                            gold: '#D4AF37',
+                            goldHover: '#b99525',
+                            red: '#DC2626',
+                            redDark: '#991b1b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070809;
+            color: #e5e7eb;
+            background-image: 
+                radial-gradient(circle at 12% 18%, rgba(212, 175, 55, 0.045) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(220, 38, 38, 0.05) 0%, transparent 45%);
+        }
+        .tactical-grid {
+            background-size: 32px 32px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+        }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #070809; }
+        ::-webkit-scrollbar-thumb { background: #252a32; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col tactical-grid antialiased selection:bg-bope-gold selection:text-black">
+
+    <!-- ==================== MODAL GLOBAL DE AVISO / CONFIRMAÇÃO ==================== -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-bope-panel border border-bope-border rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center gap-3 mb-4">
+                <div id="modal-icon" class="w-10 h-10 rounded-xl flex items-center justify-center bg-bope-gold/10 text-bope-gold shrink-0">
+                    <i class="fa-solid fa-shield-halved text-xl"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-white tracking-wide">Aviso do Comando</h3>
+            </div>
+            <div id="modal-message" class="text-sm text-gray-300 leading-relaxed mb-6"></div>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel-btn" class="hidden px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-gray-300 text-xs font-bold uppercase tracking-wider transition">Cancelar</button>
+                <button id="modal-confirm-btn" class="px-5 py-2.5 rounded-xl bg-bope-gold hover:bg-bope-goldHover text-black font-black text-xs uppercase tracking-wider transition">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CABEÇALHO OFICIAL ==================== -->
+    <header class="sticky top-0 z-40 bg-bope-black/95 backdrop-blur-md border-b border-bope-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brasão e Título -->
+            <div class="flex items-center gap-3 sm:gap-4 cursor-pointer" onclick="switchMainView('public')">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-zinc-900 to-black border border-bope-gold/60 flex items-center justify-center shadow-lg shadow-bope-gold/10 shrink-0">
+                    <svg class="w-8 h-8 text-bope-gold" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M32 4L10 14V30C10 45.5 19.4 58.6 32 62C44.6 58.6 54 45.5 54 30V14L32 4Z" stroke="currentColor" stroke-width="3" fill="#101215"/>
+                        <path d="M22 26C22 20.5 26.5 16 32 16C37.5 16 42 20.5 42 26C42 30 39.8 33.4 36.5 35V40H27.5V35C24.2 33.4 22 30 22 26Z" fill="currentColor"/>
+                        <circle cx="28.5" cy="26" r="2" fill="#070809"/>
+                        <circle cx="35.5" cy="26" r="2" fill="#070809"/>
+                        <path d="M20 46L44 22M44 46L20 22" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-tactical font-black text-lg sm:text-xl tracking-wider text-white">BOPE <span class="text-bope-gold">WL</span></span>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-bope-red/20 text-red-400 border border-bope-red/40">
+                            Reduto RP
+                        </span>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-gray-400 font-mono tracking-widest uppercase">Batalhão de Operações Policiais Especiais</p>
+                </div>
+            </div>
+
+            <!-- Navegação Principal -->
+            <nav class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-nav-public" onclick="switchMainView('public')" class="px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-bope-panel text-bope-gold border border-bope-gold/50 transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-signature"></i>
+                    <span class="hidden md:inline">Recrutamento BOPE</span>
+                    <span class="md:hidden">Edital</span>
+                </button>
+                <button id="btn-nav-admin" onclick="switchMainView('admin')" class="px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 hover:bg-zinc-800 text-gray-300 border border-bope-border transition flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-bope-red"></i>
+                    <span class="hidden md:inline">Alto Comando</span>
+                    <span class="md:hidden">Comando</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ===================================================================== -->
+        <!-- 1. PORTAL PÚBLICO: RECRUTAMENTO & CONSULTA DE PROTOCOLO               -->
+        <!-- ===================================================================== -->
+        <div id="view-public" class="space-y-8">
+
+            <!-- Banner Hero + Consulta de Protocolo -->
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-bope-dark via-bope-panel to-bope-dark border border-bope-border p-6 sm:p-10 shadow-2xl">
+                <div class="absolute top-0 right-0 w-72 h-72 bg-bope-gold/5 rounded-full blur-3xl -mr-24 -mt-24 pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                    <div class="space-y-3 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold uppercase">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Edital Aberto • Reduto RP
+                        </div>
+                        <h1 class="font-tactical text-2xl sm:text-4xl font-black text-white tracking-wide">
+                            ALISTAMENTO <span class="text-bope-gold">BOPE WL</span>
+                        </h1>
+                        <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                            "Faca na Caveira!" Preencha com atenção sua ficha operacional. Avaliamos rigorosamente o conhecimento da <strong>Bíblia RP</strong>, domínio dos <strong>Códigos Q</strong> e postura tática.
+                        </p>
+                    </div>
+
+                    <!-- Consulta de Protocolo em Tempo Real -->
+                    <div class="bg-black/75 border border-bope-gold/30 rounded-2xl p-5 w-full lg:w-[400px] shrink-0 shadow-xl">
+                        <h3 class="text-xs font-mono font-bold uppercase text-bope-gold mb-1.5 flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass"></i> Consultar Protocolo
+                        </h3>
+                        <p class="text-xs text-gray-400 mb-3">Digite o código de protocolo gerado na inscrição (ex: <span class="font-mono text-gray-300">BOPE-2026-4819</span>):</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="public-protocol-input" placeholder="BOPE-2026-XXXX" class="flex-1 rounded-xl bg-bope-dark border border-bope-border px-3.5 py-2.5 text-xs font-mono uppercase text-white focus:border-bope-gold focus:outline-none">
+                            <button onclick="checkProtocolStatus()" id="btn-check-protocol" class="px-4 py-2.5 rounded-xl bg-bope-gold hover:bg-bope-goldHover text-black font-black text-xs uppercase tracking-wider transition shrink-0">
+                                Verificar
+                            </button>
+                        </div>
+                        <div id="public-protocol-result" class="mt-3 hidden text-xs rounded-xl p-3.5 border"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulário Oficial de Recrutamento -->
+            <form id="recruitment-form" onsubmit="submitRecruitment(event)" class="space-y-6">
+                
+                <!-- Seção 01: Dados do Personagem & Jogador -->
+                <div class="bg-bope-panel border border-bope-border rounded-2xl p-6 sm:p-8 shadow-xl">
+                    <div class="flex items-center gap-3 border-b border-bope-border pb-4 mb-6">
+                        <div class="w-9 h-9 rounded-xl bg-bope-gold/10 border border-bope-gold/30 flex items-center justify-center text-bope-gold font-mono font-bold">01</div>
+                        <div>
+                            <h2 class="text-lg font-bold text-white">Dados do Personagem & Jogador</h2>
+                            <p class="text-xs text-gray-400">Identificação obrigatória IC (In-Character) e OOC (Out-of-Character).</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase mb-1.5">Nome do Personagem (IC) *</label>
+                            <input type="text" id="rec-nome-ic" required placeholder="Ex: Cabo Nascimento" class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase mb-1.5">ID no Reduto RP *</label>
+                            <input type="text" id="rec-id-servidor" required placeholder="Ex: 1042" class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm font-mono text-white focus:border-bope-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase mb-1.5">Nome Real (OOC) *</label>
+                            <input type="text" id="rec-nome-ooc" required placeholder="Ex: Gabriel Silva" class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase mb-1.5">Discord (@usuario ou tag) *</label>
+                            <input type="text" id="rec-discord" required placeholder="Ex: @gabriel_rp ou gabriel#0001" class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase mb-1.5">Idade Real (OOC) *</label>
+                            <input type="number" id="rec-idade-ooc" min="13" max="99" required placeholder="Ex: 19" class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm font-mono text-white focus:border-bope-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase mb-1.5">Disponibilidade & Microfone *</label>
+                            <select id="rec-disponibilidade" required class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none">
+                                <option value="">Selecione turno e microfone...</option>
+                                <option value="Manhã (08h-12h) • Possuo Microfone">Manhã (08h-12h) • Possuo Microfone</option>
+                                <option value="Tarde (13h-18h) • Possuo Microfone">Tarde (13h-18h) • Possuo Microfone</option>
+                                <option value="Noite (19h-00h) • Possuo Microfone">Noite (19h-00h) • Possuo Microfone</option>
+                                <option value="Madrugada (00h-06h) • Possuo Microfone">Madrugada (00h-06h) • Possuo Microfone</option>
+                                <option value="Integral / Flexível • Possuo Microfone">Integral / Flexível • Possuo Microfone</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção 02: Avaliação da Bíblia RP -->
+                <div class="bg-bope-panel border border-bope-border rounded-2xl p-6 sm:p-8 shadow-xl">
+                    <div class="flex items-center gap-3 border-b border-bope-border pb-4 mb-6">
+                        <div class="w-9 h-9 rounded-xl bg-bope-red/15 border border-bope-red/40 flex items-center justify-center text-bope-red font-mono font-bold">02</div>
+                        <div>
+                            <h2 class="text-lg font-bold text-white">Avaliação da Bíblia RP</h2>
+                            <p class="text-xs text-gray-400">Defina com suas próprias palavras e apresente exemplos práticos dentro do RP.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-semibold text-bope-gold uppercase mb-1.5">1. Definição e exemplo prático de RDM (Random Deathmatch): *</label>
+                            <textarea id="biblia-rdm" rows="3" required placeholder="Explique o que é RDM e dê um exemplo prático..." class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-bope-gold uppercase mb-1.5">2. Definição e exemplo prático de VDM (Vehicle Deathmatch): *</label>
+                            <textarea id="biblia-vdm" rows="3" required placeholder="Explique o que é VDM e dê um exemplo prático..." class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-bope-gold uppercase mb-1.5">3. Definição e exemplo prático de PowerGaming (PG): *</label>
+                            <textarea id="biblia-pg" rows="3" required placeholder="Explique o que caracteriza PowerGaming na cidade..." class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-bope-gold uppercase mb-1.5">4. Definição e exemplo prático de MetaGaming (MG): *</label>
+                            <textarea id="biblia-mg" rows="3" required placeholder="Explique o que é MetaGaming e dê um exemplo..." class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-bope-gold uppercase mb-1.5">5. O que é Combat Logging (CL) e Amor à Vida? *</label>
+                            <textarea id="biblia-cl-amor" rows="3" required placeholder="Explique CL e como o operador aplica o Amor à Vida..." class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-bope-gold uppercase mb-1.5">6. Conduta tática em incursão e abordagem de alto risco: *</label>
+                            <textarea id="biblia-conduta" rows="3" required placeholder="Como você deve se portar em incursões de favela, ações com reféns e abordagens críticas?" class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção 03: Códigos Q & Modulação -->
+                <div class="bg-bope-panel border border-bope-border rounded-2xl p-6 sm:p-8 shadow-xl">
+                    <div class="flex items-center gap-3 border-b border-bope-border pb-4 mb-6">
+                        <div class="w-9 h-9 rounded-xl bg-bope-gold/10 border border-bope-gold/30 flex items-center justify-center text-bope-gold font-mono font-bold">03</div>
+                        <div>
+                            <h2 class="text-lg font-bold text-white">Códigos Q & Modulação Tática</h2>
+                            <p class="text-xs text-gray-400">Avaliação técnica de comunicação na frequência da BOPE.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-semibold text-bope-gold uppercase mb-1.5">
+                                1. Significado dos Códigos Q: <span class="font-mono text-white">QAP • QSL • QTH • QRR • QTI • QRT • QSJ</span> *
+                            </label>
+                            <textarea id="codigos-q-lista" rows="3" required placeholder="Ex: QAP = Na escuta | QSL = Entendido | QTH = Localização..." class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm font-mono text-white focus:border-bope-gold focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold text-bope-gold uppercase mb-1.5">
+                                    2. Níveis de Abordagem (Código 0 ao Código 5): *
+                                </label>
+                                <textarea id="codigos-0-5" rows="4" required placeholder="Explique cada nível do Código 0 ao Código 5..." class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-bope-gold uppercase mb-1.5">
+                                    3. Exemplo de modulação de acompanhamento / pedido de apoio (QRR): *
+                                </label>
+                                <textarea id="codigos-modulacao" rows="4" required placeholder="Escreva como você modularia na rádio durante um acompanhamento..." class="w-full rounded-xl bg-bope-dark border border-bope-border px-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aceite dos Termos e Envio -->
+                <div class="bg-bope-panel border border-bope-gold/30 rounded-2xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                    <label class="flex items-start gap-3 cursor-pointer select-none max-w-2xl">
+                        <input type="checkbox" id="rec-termo" required class="mt-1 w-5 h-5 rounded border-bope-border bg-bope-dark text-bope-gold focus:ring-bope-gold">
+                        <span class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                            Declaro sob minha responsabilidade que todas as informações prestadas são verdadeiras e que conheço as diretrizes do <strong>Reduto RP</strong>, estando ciente de que qualquer falsidade ou quebra de regras resultará em reprovação ou exoneração imediata.
+                        </span>
+                    </label>
+
+                    <button type="submit" id="btn-submit-recruitment" class="w-full md:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-bope-gold to-yellow-600 hover:from-yellow-500 hover:to-bope-gold text-black font-black text-sm uppercase tracking-wider shadow-lg shadow-bope-gold/20 transition flex items-center justify-center gap-2 shrink-0">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Enviar Ficha Oficial
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- 2. PORTAL RESTRITO: ALTO COMANDO (LOGIN, CADASTRO, BLOQUEIO, PAINEL)  -->
+        <!-- ===================================================================== -->
+        <div id="view-admin" class="hidden">
+
+            <!-- 2A. TELA DE AUTENTICAÇÃO (LOGIN & CADASTRO DE OFICIAIS) -->
+            <div id="admin-auth-screen" class="max-w-xl mx-auto my-4">
+                <div class="bg-bope-panel border border-bope-border rounded-2xl overflow-hidden shadow-2xl">
+                    <div class="bg-black/85 border-b border-bope-border p-6 text-center">
+                        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-bope-red/10 border border-bope-red/40 flex items-center justify-center text-bope-red">
+                            <i class="fa-solid fa-user-shield text-2xl"></i>
+                        </div>
+                        <h2 class="font-tactical text-xl sm:text-2xl font-black text-white tracking-wider">ALTO COMANDO • ACESSO RESTRITO</h2>
+                        <p class="text-xs text-gray-400 mt-1">Área exclusiva para oficiais autorizados pelo Comandante Geral (Dono).</p>
+                    </div>
+
+                    <!-- Abas Login / Cadastro -->
+                    <div class="grid grid-cols-2 border-b border-bope-border bg-bope-dark">
+                        <button id="tab-login-btn" onclick="switchAuthTab('login')" class="py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-bope-gold border-b-2 border-bope-gold bg-bope-panel transition">
+                            <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Entrar no Painel
+                        </button>
+                        <button id="tab-register-btn" onclick="switchAuthTab('register')" class="py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-400 hover:text-white transition">
+                            <i class="fa-solid fa-id-card-clip mr-1.5"></i> Cadastrar Oficial
+                        </button>
+                    </div>
+
+                    <!-- Formulário de Login -->
+                    <form id="form-admin-login" onsubmit="handleOfficerLogin(event)" class="p-6 sm:p-8 space-y-5">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase mb-1.5">Gmail Oficial</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-gray-500"></i>
+                                <input type="email" id="login-email" required placeholder="seu.email@gmail.com" class="w-full rounded-xl bg-bope-dark border border-bope-border pl-10 pr-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase mb-1.5">Senha de Acesso</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-key absolute left-3.5 top-3.5 text-gray-500"></i>
+                                <input type="password" id="login-password" required placeholder="••••••••••••" class="w-full rounded-xl bg-bope-dark border border-bope-border pl-10 pr-4 py-3 text-sm text-white focus:border-bope-gold focus:outline-none">
+                            </div>
+                        </div>
+                        <button type="submit" id="btn-login-submit" class="w-full py-3.5 rounded-xl bg-bope-gold hover:bg-bope-goldHover text-black font-black text-sm uppercase tracking-wider transition shadow-lg shadow-bope-gold/15">
+                            Autenticar Credencial
+                        </button>
+                    </form>
+
+                    <!-- Formulário de Cadastro de Oficial -->
+                    <form id="form-admin-register" onsubmit="handleOfficerRegister(event)" class="hidden p-6 sm:p-8 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Nome de Guerra / IC *</label>
+                                <input type="text" id="reg-nome" required placeholder="Ex: Cap. Nascimento" class="w-full rounded-xl bg-bope-dark border border-bope-border px-3.5 py-2.5 text-sm text-white focus:border-bope-gold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Cargo / Patente *</label>
+                                <select id="reg-cargo" required class="w-full rounded-xl bg-bope-dark border border-bope-border px-3.5 py-2.5 text-sm text-white focus:border-bope-gold focus:outline-none">
+                                    <option value="">Selecione seu cargo...</option>
+                                    <option value="Subcomandante">Subcomandante</option>
+                                    <option value="Coronel">Coronel</option>
+                                    <option value="Tenente-Coronel">Tenente-Coronel</option>
+                                    <option value="Major">Major</option>
+                                    <option value="Capitão">Capitão</option>
+                                    <option value="Tenente">Tenente</option>
+                                    <option value="Instrutor de Recrutamento">Instrutor de Recrutamento</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Gmail Oficial (@gmail.com obrigatório) *</label>
+                            <input type="email" id="reg-email" required placeholder="oficial.bope@gmail.com" class="w-full rounded-xl bg-bope-dark border border-bope-border px-3.5 py-2.5 text-sm text-white focus:border-bope-gold focus:outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Senha Forte *</label>
+                                <input type="password" id="reg-password" oninput="validateStrongPassword()" required placeholder="Mínimo 8 caracteres" class="w-full rounded-xl bg-bope-dark border border-bope-border px-3.5 py-2.5 text-sm text-white focus:border-bope-gold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Confirmar Senha *</label>
+                                <input type="password" id="reg-password-confirm" oninput="validateStrongPassword()" required placeholder="Repita a senha" class="w-full rounded-xl bg-bope-dark border border-bope-border px-3.5 py-2.5 text-sm text-white focus:border-bope-gold focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Indicador de Segurança da Senha -->
+                        <div class="bg-black/60 border border-bope-border rounded-xl p-3 space-y-1.5">
+                            <p class="text-[11px] font-mono font-semibold text-gray-400 uppercase">Critérios Obrigatórios de Senha Forte:</p>
+                            <div class="grid grid-cols-2 gap-1 text-[11px] font-mono">
+                                <span id="pw-len" class="text-red-400"><i class="fa-solid fa-xmark mr-1"></i>8+ caracteres</span>
+                                <span id="pw-upper" class="text-red-400"><i class="fa-solid fa-xmark mr-1"></i>1 Maiúscula (A-Z)</span>
+                                <span id="pw-lower" class="text-red-400"><i class="fa-solid fa-xmark mr-1"></i>1 Minúscula (a-z)</span>
+                                <span id="pw-num" class="text-red-400"><i class="fa-solid fa-xmark mr-1"></i>1 Número (0-9)</span>
+                                <span id="pw-spec" class="text-red-400"><i class="fa-solid fa-xmark mr-1"></i>1 Símbolo (!@#$%*)</span>
+                                <span id="pw-match" class="text-red-400"><i class="fa-solid fa-xmark mr-1"></i>Senhas conferem</span>
+                            </div>
+                        </div>
+
+                        <!-- Aceite Obrigatório dos Termos de Sigilo -->
+                        <div class="bg-bope-red/10 border border-bope-red/30 rounded-xl p-3.5">
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" id="reg-termos" required class="mt-0.5 w-4 h-4 rounded border-bope-red bg-black text-bope-gold focus:ring-bope-gold">
+                                <span class="text-xs text-gray-300 leading-relaxed">
+                                    <strong>TERMOS DE SIGILO E CONDUTA DO ALTO COMANDO:</strong> Comprometo-me com o sigilo absoluto das informações internas e fichas de recrutamento da BOPE Reduto RP. Estou ciente de que meu acesso permanecerá <strong>PENDENTE</strong> até aprovação expressa do Comandante Geral (Dono).
+                                </span>
+                            </label>
+                        </div>
+
+                        <button type="submit" id="btn-register-submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-bope-red to-bope-redDark hover:from-red-500 hover:to-bope-red text-white font-black text-sm uppercase tracking-wider transition shadow-lg">
+                            Solicitar Credencial ao Comando
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 2B. TELA DE BLOQUEIO PARA CADASTRO PENDENTE / BLOQUEADO -->
+            <div id="admin-pending-screen" class="hidden max-w-lg mx-auto my-8">
+                <div class="bg-bope-panel border border-bope-gold/40 rounded-2xl p-8 text-center shadow-2xl space-y-5">
+                    <div id="pending-icon-box" class="w-16 h-16 mx-auto rounded-full bg-bope-gold/10 border border-bope-gold/40 flex items-center justify-center text-bope-gold">
+                        <i class="fa-solid fa-hourglass-half text-2xl animate-pulse"></i>
+                    </div>
+                    <h2 id="pending-title" class="font-tactical text-2xl font-black text-white">ACESSO PENDENTE DE APROVAÇÃO</h2>
+                    <p id="pending-desc" class="text-sm text-gray-300 leading-relaxed">
+                        Acesso Pendente de Aprovação pelo <strong>Comandante Geral (Dono)</strong>. Seu cadastro foi registrado com segurança e aguarda liberação manual.
+                    </p>
+                    <div id="pending-officer-info" class="bg-black/70 border border-bope-border rounded-xl p-4 text-left text-xs font-mono space-y-1.5 text-gray-300"></div>
+                    <button onclick="handleOfficerLogout()" class="px-6 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold uppercase tracking-wider transition">
+                        <i class="fa-solid fa-arrow-right-from-bracket mr-1.5"></i> Encerrar Sessão
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2C. PAINEL ADMINISTRATIVO DO ALTO COMANDO (APENAS APROVADOS) -->
+            <div id="admin-dashboard-screen" class="hidden space-y-6">
+                
+                <!-- Cabeçalho do Oficial Autenticado -->
+                <div class="bg-bope-panel border border-bope-border rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-bope-gold/10 border border-bope-gold/40 flex items-center justify-center text-bope-gold shrink-0">
+                            <i class="fa-solid fa-star text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 id="dash-officer-name" class="text-lg font-bold text-white">Oficial</h2>
+                                <span id="dash-officer-role" class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-bope-gold/20 text-bope-gold border border-bope-gold/40">Patente</span>
+                                <span id="dash-owner-badge" class="hidden px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-bope-red/20 text-red-400 border border-bope-red/40">
+                                    <i class="fa-solid fa-crown mr-1"></i> DONO
+                                </span>
+                            </div>
+                            <p id="dash-officer-email" class="text-xs text-gray-400 font-mono mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="switchDashTab('recrutas')" id="dash-tab-recrutas" class="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-bope-gold text-black transition">
+                            <i class="fa-solid fa-users mr-1.5"></i> Fichas de Recrutamento
+                        </button>
+                        <button onclick="switchDashTab('oficiais')" id="dash-tab-oficiais" class="hidden px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 text-gray-300 hover:text-white border border-bope-border transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-crown text-bope-gold"></i> Gestão de Oficiais
+                            <span id="badge-pending-officers" class="hidden px-1.5 py-0.2 rounded-full bg-bope-red text-white text-[10px] font-mono">0</span>
+                        </button>
+                        <button onclick="handleOfficerLogout()" class="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 hover:bg-red-950 text-red-400 border border-bope-border transition" title="Sair">
+                            <i class="fa-solid fa-power-off"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ABA 1: FICHAS DE RECRUTAMENTO -->
+                <div id="dash-content-recrutas" class="space-y-6">
+                    <!-- Contadores Reais -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-bope-panel border border-bope-border rounded-xl p-4">
+                            <span class="text-xs font-mono text-gray-400 uppercase">Total de Fichas</span>
+                            <div id="stat-total" class="text-2xl sm:text-3xl font-black text-white mt-1">0</div>
+                        </div>
+                        <div class="bg-bope-panel border border-yellow-500/30 rounded-xl p-4">
+                            <span class="text-xs font-mono text-yellow-400 uppercase">Pendentes</span>
+                            <div id="stat-pendentes" class="text-2xl sm:text-3xl font-black text-yellow-400 mt-1">0</div>
+                        </div>
+                        <div class="bg-bope-panel border border-emerald-500/30 rounded-xl p-4">
+                            <span class="text-xs font-mono text-emerald-400 uppercase">Aprovados</span>
+                            <div id="stat-aprovados" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">0</div>
+                        </div>
+                        <div class="bg-bope-panel border border-red-500/30 rounded-xl p-4">
+                            <span class="text-xs font-mono text-red-400 uppercase">Reprovados</span>
+                            <div id="stat-reprovados" class="text-2xl sm:text-3xl font-black text-red-400 mt-1">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Busca e Filtro -->
+                    <div class="bg-bope-panel border border-bope-border rounded-xl p-4 flex flex-col sm:flex-row gap-3 justify-between">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-search absolute left-3.5 top-3 text-gray-500 text-xs"></i>
+                            <input type="text" id="filter-recruit-search" oninput="renderRecruitsTable()" placeholder="Buscar por Nome IC, ID do Servidor, Discord ou Protocolo..." class="w-full rounded-lg bg-bope-dark border border-bope-border pl-9 pr-4 py-2 text-xs text-white focus:border-bope-gold focus:outline-none">
+                        </div>
+                        <select id="filter-recruit-status" onchange="renderRecruitsTable()" class="rounded-lg bg-bope-dark border border-bope-border px-4 py-2 text-xs text-white focus:border-bope-gold focus:outline-none">
+                            <option value="todos">Todos os Status</option>
+                            <option value="pendente">Aguardando Análise</option>
+                            <option value="aprovado">Aprovados</option>
+                            <option value="reprovado">Reprovados</option>
+                        </select>
+                    </div>
+
+                    <!-- Tabela de Candidaturas -->
+                    <div class="bg-bope-panel border border-bope-border rounded-2xl overflow-hidden shadow-xl">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-black/70 border-b border-bope-border text-[11px] font-mono uppercase text-gray-400">
+                                        <th class="py-3.5 px-4">Protocolo / Data</th>
+                                        <th class="py-3.5 px-4">Personagem (IC) & ID</th>
+                                        <th class="py-3.5 px-4">Jogador (OOC) & Discord</th>
+                                        <th class="py-3.5 px-4">Disponibilidade</th>
+                                        <th class="py-3.5 px-4">Status</th>
+                                        <th class="py-3.5 px-4 text-right">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recruits-table-body" class="divide-y divide-bope-border text-sm">
+                                    <tr>
+                                        <td colspan="6" class="py-8 text-center text-gray-500 text-xs font-mono">Carregando fichas do Cloud Firestore...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 2: GESTÃO DE OFICIAIS (CONTROLE EXCLUSIVO DO DONO) -->
+                <div id="dash-content-oficiais" class="hidden space-y-6">
+                    <div class="bg-bope-panel border border-bope-gold/30 rounded-2xl p-5 sm:p-6 shadow-xl">
+                        <div class="mb-6">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-crown text-bope-gold"></i> Controle de Oficiais & Hierarquia BOPE
+                            </h3>
+                            <p class="text-xs text-gray-400 mt-1">
+                                Controle exclusivo do <strong>Comandante Geral (Dono)</strong>: aprove novos cadastros, altere patentes ou revogue acessos.
+                            </p>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-black/70 border-b border-bope-border text-[11px] font-mono uppercase text-gray-400">
+                                        <th class="py-3.5 px-4">Oficial</th>
+                                        <th class="py-3.5 px-4">Gmail</th>
+                                        <th class="py-3.5 px-4">Cargo / Patente</th>
+                                        <th class="py-3.5 px-4">Registro</th>
+                                        <th class="py-3.5 px-4">Status</th>
+                                        <th class="py-3.5 px-4 text-right">Ações do Dono</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="officers-table-body" class="divide-y divide-bope-border text-sm">
+                                    <tr>
+                                        <td colspan="6" class="py-8 text-center text-gray-500 text-xs font-mono">Sincronizando quadro de oficiais...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL DE AVALIAÇÃO COMPLETA DA FICHA ==================== -->
+    <div id="recruit-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-bope-panel border border-bope-border rounded-2xl max-w-4xl w-full my-auto shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="bg-black px-6 py-4 border-b border-bope-border flex items-center justify-between shrink-0">
+                <div>
+                    <span id="detail-protocolo" class="text-xs font-mono text-bope-gold font-bold">PROTOCOLO</span>
+                    <h3 id="detail-nome" class="text-lg font-bold text-white">Ficha do Candidato</h3>
+                </div>
+                <button onclick="closeRecruitModal()" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-gray-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="detail-body" class="p-6 overflow-y-auto space-y-6 text-sm"></div>
+
+            <div class="bg-black/95 px-6 py-4 border-t border-bope-border shrink-0 space-y-3">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-gray-400 mb-1">Observação / Feedback do Oficial (Exibido na consulta de protocolo):</label>
+                    <input type="text" id="detail-observacao" placeholder="Ex: Aprovado na teórica. Comparecer na sala de instrução no Discord às 20h." class="w-full rounded-xl bg-bope-dark border border-bope-border px-3.5 py-2.5 text-xs text-white focus:border-bope-gold focus:outline-none">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-delete-recruit" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-red-950 text-red-400 border border-red-900/40 text-xs font-bold uppercase transition">
+                        <i class="fa-solid fa-trash mr-1"></i> Excluir Ficha
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-reprove-recruit" class="px-5 py-2.5 rounded-xl bg-bope-red hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider transition">
+                            <i class="fa-solid fa-xmark mr-1"></i> Reprovar
+                        </button>
+                        <button id="btn-approve-recruit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider transition">
+                            <i class="fa-solid fa-check mr-1"></i> Aprovar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== RODAPÉ ==================== -->
+    <footer class="border-t border-bope-border bg-bope-black py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 font-mono">
+            <div>BOPE WL • REDUTO RP — BATALHÃO DE OPERAÇÕES POLICIAIS ESPECIAIS</div>
+            <div>SISTEMA OFICIAL EM TEMPO REAL</div>
+        </div>
+    </footer>
+
+    <!-- ==================== INTEGRAÇÃO EXCLUSIVA FIREBASE (reduto-rec) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            getDoc, 
+            addDoc, 
+            updateDoc, 
+            deleteDoc, 
+            onSnapshot, 
+            collection, 
+            query,
+            where,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuração oficial do projeto Firebase (reduto-rec)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCt-m3-h0DkqBSUvHUCFsFqm5dkR8QUV-I",
+            authDomain: "reduto-rec.firebaseapp.com",
+            projectId: "reduto-rec",
+            storageBucket: "reduto-rec.firebasestorage.app",
+            messagingSenderId: "1047491142431",
+            appId: "1:1047491142431:web:5fe89994322149218d062a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Referências das coleções reais no Cloud Firestore
+        const candidaturasCol = collection(db, "candidaturas");
+        const oficiaisCol = collection(db, "oficiais");
+
+        let currentUser = null;
+        let currentOfficer = null;
+        let allRecruits = [];
+        let allOfficers = [];
+        let unsubRecruits = null;
+        let unsubOfficers = null;
+
+        // -------------------------------------------------------------------------
+        // MODAL CUSTOMIZADO (SEM ALERT/CONFIRM NATIVO)
+        // -------------------------------------------------------------------------
+        window.showModal = (title, message, type = "info", onConfirm = null) => {
+            const modal = document.getElementById('custom-modal');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const iconBox = document.getElementById('modal-icon');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+
+            titleEl.textContent = title;
+            msgEl.innerHTML = message;
+
+            if (type === "error") {
+                iconBox.className = "w-10 h-10 rounded-xl flex items-center justify-center bg-red-500/15 text-red-400 shrink-0";
+                iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-xl"></i>';
+            } else if (type === "success") {
+                iconBox.className = "w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-500/15 text-emerald-400 shrink-0";
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-check text-xl"></i>';
+            } else {
+                iconBox.className = "w-10 h-10 rounded-xl flex items-center justify-center bg-bope-gold/15 text-bope-gold shrink-0";
+                iconBox.innerHTML = '<i class="fa-solid fa-shield-halved text-xl"></i>';
+            }
+
+            if (onConfirm) {
+                cancelBtn.classList.remove('hidden');
+                confirmBtn.textContent = "Confirmar";
+                confirmBtn.onclick = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    onConfirm();
+                };
+            } else {
+                cancelBtn.classList.add('hidden');
+                confirmBtn.textContent = "Entendido";
+                confirmBtn.onclick = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                };
+            }
+
+            cancelBtn.onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        // -------------------------------------------------------------------------
+        // NAVEGAÇÃO ENTRE ÁREA PÚBLICA E ALTO COMANDO
+        // -------------------------------------------------------------------------
+        window.switchMainView = (view) => {
+            const pubView = document.getElementById('view-public');
+            const admView = document.getElementById('view-admin');
+            const btnPub = document.getElementById('btn-nav-public');
+            const btnAdm = document.getElementById('btn-nav-admin');
+
+            if (view === 'public') {
+                pubView.classList.remove('hidden');
+                admView.classList.add('hidden');
+                btnPub.className = "px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-bope-panel text-bope-gold border border-bope-gold/50 transition flex items-center gap-2";
+                btnAdm.className = "px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 hover:bg-zinc-800 text-gray-300 border border-bope-border transition flex items-center gap-2";
+            } else {
+                pubView.classList.add('hidden');
+                admView.classList.remove('hidden');
+                btnAdm.className = "px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-bope-panel text-bope-gold border border-bope-gold/50 transition flex items-center gap-2";
+                btnPub.className = "px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 hover:bg-zinc-800 text-gray-300 border border-bope-border transition flex items-center gap-2";
+                updateAdminUIState();
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // 1. PORTAL PÚBLICO: ENVIO REAL PARA FIRESTORE & CONSULTA DE PROTOCOLO
+        // -------------------------------------------------------------------------
+        window.submitRecruitment = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-recruitment');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando ao Servidor...';
+
+            try {
+                const randomDigits = Math.floor(1000 + Math.random() * 9000);
+                const protocolo = `BOPE-2026-${randomDigits}`;
+
+                const candidaturaData = {
+                    protocolo,
+                    nomeIC: document.getElementById('rec-nome-ic').value.trim(),
+                    idServidor: document.getElementById('rec-id-servidor').value.trim(),
+                    nomeOOC: document.getElementById('rec-nome-ooc').value.trim(),
+                    discord: document.getElementById('rec-discord').value.trim(),
+                    idadeOOC: Number(document.getElementById('rec-idade-ooc').value),
+                    disponibilidade: document.getElementById('rec-disponibilidade').value,
+                    bibliaRP: {
+                        rdm: document.getElementById('biblia-rdm').value.trim(),
+                        vdm: document.getElementById('biblia-vdm').value.trim(),
+                        pg: document.getElementById('biblia-pg').value.trim(),
+                        mg: document.getElementById('biblia-mg').value.trim(),
+                        clAmorVida: document.getElementById('biblia-cl-amor').value.trim(),
+                        condutaTatica: document.getElementById('biblia-conduta').value.trim(),
+                    },
+                    codigosQ: {
+                        definicoes: document.getElementById('codigos-q-lista').value.trim(),
+                        niveis0a5: document.getElementById('codigos-0-5').value.trim(),
+                        modulacao: document.getElementById('codigos-modulacao').value.trim(),
+                    },
+                    status: "pendente",
+                    observacaoComando: "",
+                    avaliadoPor: "",
+                    criadoEm: new Date().toISOString()
+                };
+
+                await addDoc(candidaturasCol, candidaturaData);
+
+                document.getElementById('recruitment-form').reset();
+                showModal(
+                    "Ficha Registrada com Sucesso!",
+                    `Sua inscrição foi enviada diretamente para o banco de dados do Alto Comando da BOPE.<br><br>
+                    <div class="bg-black border border-bope-gold/50 rounded-xl p-3.5 text-center">
+                        <span class="text-[11px] font-mono text-gray-400 block uppercase">Guarde seu Código de Protocolo:</span>
+                        <span class="font-mono text-bope-gold font-black text-lg tracking-wider">${protocolo}</span>
+                    </div><br>
+                    Utilize este protocolo na seção <strong>Consultar Protocolo</strong> para acompanhar o resultado da sua avaliação.`,
+                    "success"
+                );
+            } catch (err) {
+                console.error("Erro ao salvar candidatura:", err);
+                showModal(
+                    "Erro de Comunicação com o Banco",
+                    `Não foi possível registrar sua ficha no Firestore (${err.code || err.message}). Verifique sua conexão ou as regras de segurança do banco.`,
+                    "error"
+                );
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Ficha Oficial';
+            }
+        };
+
+        window.checkProtocolStatus = async () => {
+            const rawInput = document.getElementById('public-protocol-input').value.trim().toUpperCase();
+            const resBox = document.getElementById('public-protocol-result');
+            const btn = document.getElementById('btn-check-protocol');
+
+            if (!rawInput) return;
+
+            btn.disabled = true;
+            resBox.classList.remove('hidden');
+            resBox.className = "mt-3 text-xs rounded-xl p-3.5 border border-bope-border bg-bope-dark text-gray-300";
+            resBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Consultando protocolo no servidor...';
+
+            try {
+                const q = query(candidaturasCol, where("protocolo", "==", rawInput));
+                const snapshot = await getDocs(q);
+
+                if (snapshot.empty) {
+                    resBox.className = "mt-3 text-xs rounded-xl p-3.5 border border-red-500/40 bg-red-950/25 text-red-300";
+                    resBox.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Protocolo <strong>${rawInput}</strong> não encontrado.`;
+                    return;
+                }
+
+                const data = snapshot.docs[0].data();
+                let statusBadge = '<span class="px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-400 font-bold uppercase">Aguardando Análise</span>';
+                if (data.status === 'aprovado') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold uppercase">Aprovado para Instrução/Entrevista</span>';
+                } else if (data.status === 'reprovado') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-400 font-bold uppercase">Reprovado</span>';
+                }
+
+                resBox.className = "mt-3 text-xs rounded-xl p-3.5 border border-bope-gold/40 bg-black text-gray-200 space-y-2";
+                resBox.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-mono text-bope-gold font-bold">${data.protocolo}</span>
+                        ${statusBadge}
+                    </div>
+                    <div><strong>Recruta:</strong> ${data.nomeIC} (ID: ${data.idServidor})</div>
+                    ${data.observacaoComando ? `<div class="pt-2 border-t border-bope-border text-gray-300"><strong>Observação do Comando:</strong> ${data.observacaoComando}</div>` : ''}
+                `;
+            } catch (err) {
+                console.error("Erro na consulta:", err);
+                resBox.className = "mt-3 text-xs rounded-xl p-3.5 border border-red-500/40 bg-red-950/25 text-red-300";
+                resBox.innerHTML = `Erro ao consultar servidor: ${err.code || err.message}`;
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // 2. AUTENTICAÇÃO & SEGURANÇA DO ALTO COMANDO
+        // -------------------------------------------------------------------------
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (user) {
+                await fetchOfficerProfile(user);
+            } else {
+                currentOfficer = null;
+                if (unsubRecruits) unsubRecruits();
+                if (unsubOfficers) unsubOfficers();
+                updateAdminUIState();
+            }
+        });
+
+        async function fetchOfficerProfile(user) {
+            try {
+                const snap = await getDoc(doc(db, "oficiais", user.uid));
+                if (snap.exists()) {
+                    currentOfficer = { uid: user.uid, ...snap.data() };
+                } else {
+                    currentOfficer = {
+                        uid: user.uid,
+                        nome: user.email.split('@')[0],
+                        email: user.email,
+                        role: "Oficial Pendente",
+                        isOwner: false,
+                        status: "pendente"
+                    };
+                }
+                updateAdminUIState();
+            } catch (err) {
+                console.error("Erro ao carregar perfil do oficial:", err);
+                showModal("Erro de Permissão", `Não foi possível ler seu registro de oficial (${err.code || err.message}).`, "error");
+            }
+        }
+
+        window.switchAuthTab = (tab) => {
+            const loginForm = document.getElementById('form-admin-login');
+            const regForm = document.getElementById('form-admin-register');
+            const btnLogin = document.getElementById('tab-login-btn');
+            const btnReg = document.getElementById('tab-register-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                btnLogin.className = "py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-bope-gold border-b-2 border-bope-gold bg-bope-panel transition";
+                btnReg.className = "py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-400 hover:text-white transition";
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                btnReg.className = "py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-bope-gold border-b-2 border-bope-gold bg-bope-panel transition";
+                btnLogin.className = "py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-400 hover:text-white transition";
+            }
+        };
+
+        window.validateStrongPassword = () => {
+            const pw = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-password-confirm').value;
+
+            const rules = {
+                len: pw.length >= 8,
+                upper: /[A-Z]/.test(pw),
+                lower: /[a-z]/.test(pw),
+                num: /[0-9]/.test(pw),
+                spec: /[^A-Za-z0-9]/.test(pw),
+                match: pw.length > 0 && pw === confirm
+            };
+
+            const setStatus = (id, ok, text) => {
+                const el = document.getElementById(id);
+                el.className = ok ? "text-emerald-400" : "text-red-400";
+                el.innerHTML = `<i class="fa-solid ${ok ? 'fa-check' : 'fa-xmark'} mr-1"></i>${text}`;
+            };
+
+            setStatus('pw-len', rules.len, '8+ caracteres');
+            setStatus('pw-upper', rules.upper, '1 Maiúscula (A-Z)');
+            setStatus('pw-lower', rules.lower, '1 Minúscula (a-z)');
+            setStatus('pw-num', rules.num, '1 Número (0-9)');
+            setStatus('pw-spec', rules.spec, '1 Símbolo (!@#$%*)');
+            setStatus('pw-match', rules.match, 'Senhas conferem');
+
+            return Object.values(rules).every(Boolean);
+        };
+
+        window.handleOfficerRegister = async (e) => {
+            e.preventDefault();
+
+            const nome = document.getElementById('reg-nome').value.trim();
+            const cargo = document.getElementById('reg-cargo').value;
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+            const termos = document.getElementById('reg-termos').checked;
+
+            if (!email.endsWith('@gmail.com')) {
+                showModal("Gmail Obrigatório", "O cadastro no Alto Comando exige uma conta <strong>@gmail.com</strong>.", "error");
+                return;
+            }
+
+            if (!validateStrongPassword()) {
+                showModal("Senha Fora do Padrão", "Certifique-se de cumprir todos os requisitos de senha forte e confirmação.", "error");
+                return;
+            }
+
+            if (!termos) {
+                showModal("Termos Obrigatórios", "Você precisa aceitar os Termos de Sigilo e Conduta do Alto Comando.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('btn-register-submit');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registrando Credencial...';
+
+            try {
+                // Cria autenticação no Firebase Auth
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                const uid = cred.user.uid;
+
+                // Verifica se este é o primeiro oficial registrado na coleção 'oficiais'
+                const existingOfficers = await getDocs(oficiaisCol);
+                const isFirstOfficer = existingOfficers.empty;
+
+                const officerDoc = {
+                    uid,
+                    nome,
+                    email,
+                    role: isFirstOfficer ? "Comandante Geral (Dono)" : cargo,
+                    cargoSolicitado: cargo,
+                    isOwner: isFirstOfficer,
+                    status: isFirstOfficer ? "aprovado" : "pendente",
+                    termosAceitosEm: new Date().toISOString(),
+                    criadoEm: new Date().toISOString()
+                };
+
+                await setDoc(doc(db, "oficiais", uid), officerDoc);
+                currentOfficer = officerDoc;
+                updateAdminUIState();
+
+                if (isFirstOfficer) {
+                    showModal(
+                        "Comandante Geral (Dono) Ativado!",
+                        "Como primeiro oficial cadastrado no sistema, você recebeu automaticamente a patente de <strong>Comandante Geral (Dono)</strong> com controle total para aprovar ou bloquear os próximos oficiais.",
+                        "success"
+                    );
+                } else {
+                    showModal(
+                        "Solicitação Enviada",
+                        "Seu cadastro foi concluído e está com status <strong>PENDENTE</strong>. Aguarde a aprovação do Comandante Geral (Dono).",
+                        "info"
+                    );
+                }
+            } catch (err) {
+                console.error("Erro no cadastro de oficial:", err);
+                let msg = err.message;
+                if (err.code === 'auth/email-already-in-use') msg = "Este Gmail já está cadastrado no sistema.";
+                showModal("Falha no Cadastro", msg, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Solicitar Credencial ao Comando';
+            }
+        };
+
+        window.handleOfficerLogin = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('btn-login-submit');
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                await fetchOfficerProfile(cred.user);
+            } catch (err) {
+                console.error("Erro de login:", err);
+                showModal("Acesso Negado", "Gmail ou senha incorretos.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Autenticar Credencial';
+            }
+        };
+
+        window.handleOfficerLogout = async () => {
+            if (unsubRecruits) unsubRecruits();
+            if (unsubOfficers) unsubOfficers();
+            await signOut(auth);
+        };
+
+        function updateAdminUIState() {
+            const authScreen = document.getElementById('admin-auth-screen');
+            const pendingScreen = document.getElementById('admin-pending-screen');
+            const dashScreen = document.getElementById('admin-dashboard-screen');
+
+            if (!currentUser || !currentOfficer) {
+                authScreen.classList.remove('hidden');
+                pendingScreen.classList.add('hidden');
+                dashScreen.classList.add('hidden');
+                return;
+            }
+
+            if (currentOfficer.status !== 'aprovado') {
+                authScreen.classList.add('hidden');
+                pendingScreen.classList.remove('hidden');
+                dashScreen.classList.add('hidden');
+
+                const isBlocked = currentOfficer.status === 'bloqueado';
+                document.getElementById('pending-title').textContent = isBlocked
+                    ? "ACESSO BLOQUEADO PELO COMANDO"
+                    : "ACESSO PENDENTE DE APROVAÇÃO";
+                document.getElementById('pending-desc').innerHTML = isBlocked
+                    ? "Seu acesso ao painel do Alto Comando foi <strong>BLOQUEADO / REVOGADO</strong> pelo Comandante Geral (Dono)."
+                    : "Acesso Pendente de Aprovação pelo <strong>Comandante Geral (Dono)</strong>. Você poderá acessar o painel assim que sua credencial for liberada.";
+
+                document.getElementById('pending-officer-info').innerHTML = `
+                    <div><strong>Oficial:</strong> ${currentOfficer.nome}</div>
+                    <div><strong>Cargo Solicitado:</strong> ${currentOfficer.role}</div>
+                    <div><strong>Gmail:</strong> ${currentOfficer.email}</div>
+                    <div><strong>Status:</strong> <span class="uppercase text-bope-gold font-bold">${currentOfficer.status}</span></div>
+                `;
+                return;
+            }
+
+            // Oficial Aprovado -> Libera Painel Administrativo
+            authScreen.classList.add('hidden');
+            pendingScreen.classList.add('hidden');
+            dashScreen.classList.remove('hidden');
+
+            document.getElementById('dash-officer-name').textContent = currentOfficer.nome;
+            document.getElementById('dash-officer-role').textContent = currentOfficer.role;
+            document.getElementById('dash-officer-email').textContent = currentOfficer.email;
+
+            const ownerBadge = document.getElementById('dash-owner-badge');
+            const tabOficiais = document.getElementById('dash-tab-oficiais');
+
+            if (currentOfficer.isOwner) {
+                ownerBadge.classList.remove('hidden');
+                tabOficiais.classList.remove('hidden');
+            } else {
+                ownerBadge.classList.add('hidden');
+                tabOficiais.classList.add('hidden');
+                switchDashTab('recrutas');
+            }
+
+            startRealtimeListeners();
+        }
+
+        // -------------------------------------------------------------------------
+        // 3. LISTENERS EM TEMPO REAL & GESTÃO DO ALTO COMANDO
+        // -------------------------------------------------------------------------
+        function startRealtimeListeners() {
+            if (unsubRecruits) unsubRecruits();
+            if (unsubOfficers) unsubOfficers();
+
+            // Tempo real: Candidaturas
+            unsubRecruits = onSnapshot(candidaturasCol, (snapshot) => {
+                allRecruits = [];
+                snapshot.forEach(docSnap => {
+                    allRecruits.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                allRecruits.sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''));
+                updateRecruitCounters();
+                renderRecruitsTable();
+            }, (err) => {
+                console.error("Erro tempo real candidaturas:", err);
+                showModal("Erro de Leitura", `Falha ao sincronizar fichas: ${err.code || err.message}`, "error");
+            });
+
+            // Tempo real: Oficiais (para o Dono)
+            if (currentOfficer && currentOfficer.isOwner) {
+                unsubOfficers = onSnapshot(oficiaisCol, (snapshot) => {
+                    allOfficers = [];
+                    let pendingCount = 0;
+                    snapshot.forEach(docSnap => {
+                        const data = { id: docSnap.id, ...docSnap.data() };
+                        if (data.status === 'pendente') pendingCount++;
+                        allOfficers.push(data);
+                    });
+                    allOfficers.sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''));
+
+                    const badge = document.getElementById('badge-pending-officers');
+                    if (pendingCount > 0) {
+                        badge.textContent = pendingCount;
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.classList.add('hidden');
+                    }
+
+                    renderOfficersTable();
+                }, (err) => {
+                    console.error("Erro tempo real oficiais:", err);
+                });
+            }
+        }
+
+        window.switchDashTab = (tab) => {
+            const tabRec = document.getElementById('dash-tab-recrutas');
+            const tabOfi = document.getElementById('dash-tab-oficiais');
+            const contentRec = document.getElementById('dash-content-recrutas');
+            const contentOfi = document.getElementById('dash-content-oficiais');
+
+            if (tab === 'recrutas') {
+                contentRec.classList.remove('hidden');
+                contentOfi.classList.add('hidden');
+                tabRec.className = "px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-bope-gold text-black transition";
+                tabOfi.className = "px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 text-gray-300 hover:text-white border border-bope-border transition flex items-center gap-1.5";
+            } else if (tab === 'oficiais' && currentOfficer?.isOwner) {
+                contentRec.classList.add('hidden');
+                contentOfi.classList.remove('hidden');
+                tabOfi.className = "px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-bope-gold text-black transition flex items-center gap-1.5";
+                tabRec.className = "px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 text-gray-300 hover:text-white border border-bope-border transition";
+            }
+        };
+
+        function updateRecruitCounters() {
+            document.getElementById('stat-total').textContent = allRecruits.length;
+            document.getElementById('stat-pendentes').textContent = allRecruits.filter(r => r.status === 'pendente').length;
+            document.getElementById('stat-aprovados').textContent = allRecruits.filter(r => r.status === 'aprovado').length;
+            document.getElementById('stat-reprovados').textContent = allRecruits.filter(r => r.status === 'reprovado').length;
+        }
+
+        window.renderRecruitsTable = () => {
+            const tbody = document.getElementById('recruits-table-body');
+            const search = document.getElementById('filter-recruit-search').value.toLowerCase();
+            const statusFilter = document.getElementById('filter-recruit-status').value;
+
+            const filtered = allRecruits.filter(r => {
+                const matchStatus = statusFilter === 'todos' || r.status === statusFilter;
+                const matchText = !search ||
+                    (r.nomeIC && r.nomeIC.toLowerCase().includes(search)) ||
+                    (r.idServidor && r.idServidor.toLowerCase().includes(search)) ||
+                    (r.discord && r.discord.toLowerCase().includes(search)) ||
+                    (r.protocolo && r.protocolo.toLowerCase().includes(search));
+                return matchStatus && matchText;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-gray-500 text-xs font-mono">Nenhuma ficha de recrutamento encontrada.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                let badge = '<span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">PENDENTE</span>';
+                if (r.status === 'aprovado') {
+                    badge = '<span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">APROVADO</span>';
+                } else if (r.status === 'reprovado') {
+                    badge = '<span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-red-500/15 text-red-400 border border-red-500/30">REPROVADO</span>';
+                }
+
+                const dateStr = r.criadoEm ? new Date(r.criadoEm).toLocaleDateString('pt-BR') : '-';
+
+                return `
+                    <tr class="hover:bg-white/[0.02] transition">
+                        <td class="py-3.5 px-4">
+                            <div class="font-mono text-xs text-bope-gold font-bold">${r.protocolo || '-'}</div>
+                            <div class="text-[11px] text-gray-500">${dateStr}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-white">${r.nomeIC}</div>
+                            <div class="text-xs font-mono text-gray-400">ID: ${r.idServidor}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="text-xs text-gray-200">${r.nomeOOC} (${r.idadeOOC} anos)</div>
+                            <div class="text-xs font-mono text-gray-400">${r.discord}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-gray-300">${r.disponibilidade}</td>
+                        <td class="py-3.5 px-4">${badge}</td>
+                        <td class="py-3.5 px-4 text-right">
+                            <button onclick="openRecruitModal('${r.id}')" class="px-3.5 py-1.5 rounded-lg bg-bope-dark hover:bg-bope-gold hover:text-black text-bope-gold border border-bope-gold/40 text-xs font-bold transition">
+                                <i class="fa-solid fa-eye mr-1"></i> Analisar Ficha
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.openRecruitModal = (id) => {
+            const r = allRecruits.find(item => item.id === id);
+            if (!r) return;
+
+            document.getElementById('detail-protocolo').textContent = `${r.protocolo} • Enviada em ${new Date(r.criadoEm).toLocaleString('pt-BR')}`;
+            document.getElementById('detail-nome').textContent = `${r.nomeIC} (ID: ${r.idServidor})`;
+            document.getElementById('detail-observacao').value = r.observacaoComando || '';
+
+            document.getElementById('detail-body').innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-black/60 border border-bope-border rounded-xl p-4 text-xs">
+                    <div><span class="text-gray-500 block">Jogador (OOC):</span><strong class="text-white">${r.nomeOOC} (${r.idadeOOC} anos)</strong></div>
+                    <div><span class="text-gray-500 block">Discord:</span><strong class="text-white font-mono">${r.discord}</strong></div>
+                    <div><span class="text-gray-500 block">Disponibilidade:</span><strong class="text-bope-gold">${r.disponibilidade}</strong></div>
+                    <div class="sm:col-span-3 pt-2 border-t border-bope-border"><span class="text-gray-500">Última avaliação por:</span> <strong class="text-gray-300">${r.avaliadoPor || 'Ainda não avaliado'}</strong></div>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-mono text-xs font-bold uppercase text-bope-red border-b border-bope-border pb-1">Respostas — Bíblia RP</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="bg-bope-dark border border-bope-border rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-bope-gold mb-1">1. RDM (Random Deathmatch):</div>
+                            <p class="text-gray-200 text-xs leading-relaxed whitespace-pre-line">${r.bibliaRP?.rdm || '-'}</p>
+                        </div>
+                        <div class="bg-bope-dark border border-bope-border rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-bope-gold mb-1">2. VDM (Vehicle Deathmatch):</div>
+                            <p class="text-gray-200 text-xs leading-relaxed whitespace-pre-line">${r.bibliaRP?.vdm || '-'}</p>
+                        </div>
+                        <div class="bg-bope-dark border border-bope-border rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-bope-gold mb-1">3. PowerGaming (PG):</div>
+                            <p class="text-gray-200 text-xs leading-relaxed whitespace-pre-line">${r.bibliaRP?.pg || '-'}</p>
+                        </div>
+                        <div class="bg-bope-dark border border-bope-border rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-bope-gold mb-1">4. MetaGaming (MG):</div>
+                            <p class="text-gray-200 text-xs leading-relaxed whitespace-pre-line">${r.bibliaRP?.mg || '-'}</p>
+                        </div>
+                        <div class="bg-bope-dark border border-bope-border rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-bope-gold mb-1">5. Combat Logging (CL) & Amor à Vida:</div>
+                            <p class="text-gray-200 text-xs leading-relaxed whitespace-pre-line">${r.bibliaRP?.clAmorVida || '-'}</p>
+                        </div>
+                        <div class="bg-bope-dark border border-bope-border rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-bope-gold mb-1">6. Conduta Tática em Incursão/Abordagem:</div>
+                            <p class="text-gray-200 text-xs leading-relaxed whitespace-pre-line">${r.bibliaRP?.condutaTatica || '-'}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-mono text-xs font-bold uppercase text-bope-gold border-b border-bope-border pb-1">Respostas — Códigos Q & Modulação</h4>
+                    <div class="bg-bope-dark border border-bope-border rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-bope-gold mb-1">1. Códigos Q (QAP, QSL, QTH, QRR, QTI, QRT, QSJ):</div>
+                        <p class="text-gray-200 text-xs font-mono leading-relaxed whitespace-pre-line">${r.codigosQ?.definicoes || '-'}</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="bg-bope-dark border border-bope-border rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-bope-gold mb-1">2. Níveis de Abordagem (Código 0 a 5):</div>
+                            <p class="text-gray-200 text-xs leading-relaxed whitespace-pre-line">${r.codigosQ?.niveis0a5 || '-'}</p>
+                        </div>
+                        <div class="bg-bope-dark border border-bope-border rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-bope-gold mb-1">3. Exemplo de Modulação / Pedido de Apoio:</div>
+                            <p class="text-gray-200 text-xs leading-relaxed whitespace-pre-line">${r.codigosQ?.modulacao || '-'}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('btn-approve-recruit').onclick = () => evaluateRecruit(r.id, 'aprovado');
+            document.getElementById('btn-reprove-recruit').onclick = () => evaluateRecruit(r.id, 'reprovado');
+            document.getElementById('btn-delete-recruit').onclick = () => confirmDeleteRecruit(r.id, r.nomeIC);
+
+            const modal = document.getElementById('recruit-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeRecruitModal = () => {
+            const modal = document.getElementById('recruit-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        async function evaluateRecruit(id, status) {
+            if (!currentOfficer) return;
+            const obs = document.getElementById('detail-observacao').value.trim();
+            try {
+                await updateDoc(doc(db, "candidaturas", id), {
+                    status,
+                    observacaoComando: obs,
+                    avaliadoPor: `${currentOfficer.role} ${currentOfficer.nome}`,
+                    avaliadoEm: new Date().toISOString()
+                });
+                closeRecruitModal();
+                showModal("Avaliação Salva", `A ficha foi atualizada para <strong>${status.toUpperCase()}</strong> no Cloud Firestore.`, "success");
+            } catch (err) {
+                showModal("Erro ao Atualizar", `Falha ao salvar avaliação: ${err.code || err.message}`, "error");
+            }
+        }
+
+        function confirmDeleteRecruit(id, nome) {
+            showModal(
+                "Excluir Ficha de Recrutamento",
+                `Deseja realmente excluir permanentemente a candidatura de <strong>${nome}</strong>?`,
+                "error",
+                async () => {
+                    try {
+                        await deleteDoc(doc(db, "candidaturas", id));
+                        closeRecruitModal();
+                    } catch (err) {
+                        showModal("Erro", `Não foi possível excluir: ${err.code || err.message}`, "error");
+                    }
+                }
+            );
+        }
+
+        // -------------------------------------------------------------------------
+        // 4. GESTÃO DE OFICIAIS (EXCLUSIVO DO COMANDANTE GERAL / DONO)
+        // -------------------------------------------------------------------------
+        function renderOfficersTable() {
+            const tbody = document.getElementById('officers-table-body');
+            if (!currentOfficer || !currentOfficer.isOwner) return;
+
+            if (allOfficers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-gray-500 text-xs font-mono">Nenhum oficial cadastrado.</td></tr>`;
+                return;
+            }
+
+            const patentesDisponiveis = [
+                "Subcomandante",
+                "Coronel",
+                "Tenente-Coronel",
+                "Major",
+                "Capitão",
+                "Tenente",
+                "Instrutor de Recrutamento"
+            ];
+
+            tbody.innerHTML = allOfficers.map(of => {
+                let statusBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">PENDENTE</span>';
+                if (of.status === 'aprovado') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">APROVADO</span>';
+                } else if (of.status === 'bloqueado') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-red-500/15 text-red-400 border border-red-500/30">BLOQUEADO</span>';
+                }
+
+                const dateStr = of.criadoEm ? new Date(of.criadoEm).toLocaleDateString('pt-BR') : '-';
+
+                const roleControl = of.isOwner
+                    ? `<span class="px-2.5 py-1 rounded bg-bope-gold/20 border border-bope-gold/40 text-xs font-bold text-bope-gold">${of.role}</span>`
+                    : `<select onchange="changeOfficerRole('${of.uid}', this.value)" class="rounded-lg bg-bope-dark border border-bope-border px-2.5 py-1 text-xs text-white focus:border-bope-gold focus:outline-none">
+                        ${patentesDisponiveis.map(p => `<option value="${p}" ${of.role === p ? 'selected' : ''}>${p}</option>`).join('')}
+                       </select>`;
+
+                const actionButtons = of.uid === currentOfficer.uid
+                    ? `<span class="text-xs font-mono text-bope-gold font-bold">Comandante Geral (Você)</span>`
+                    : `<div class="flex items-center justify-end gap-1.5">
+                        ${of.status !== 'aprovado' ? `
+                            <button onclick="changeOfficerStatus('${of.uid}', 'aprovado')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-check mr-1"></i>Aprovar
+                            </button>
+                        ` : ''}
+                        ${of.status !== 'bloqueado' ? `
+                            <button onclick="changeOfficerStatus('${of.uid}', 'bloqueado')" class="px-2.5 py-1 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-ban mr-1"></i>Bloquear
+                            </button>
+                        ` : ''}
+                       </div>`;
+
+                return `
+                    <tr class="hover:bg-white/[0.02] transition">
+                        <td class="py-3.5 px-4 font-bold text-white flex items-center gap-1.5">
+                            ${of.nome}
+                            ${of.isOwner ? '<i class="fa-solid fa-crown text-bope-gold text-xs" title="Dono"></i>' : ''}
+                        </td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-gray-300">${of.email}</td>
+                        <td class="py-3.5 px-4">${roleControl}</td>
+                        <td class="py-3.5 px-4 text-xs text-gray-400 font-mono">${dateStr}</td>
+                        <td class="py-3.5 px-4">${statusBadge}</td>
+                        <td class="py-3.5 px-4 text-right">${actionButtons}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.changeOfficerStatus = async (targetUid, newStatus) => {
+            if (!currentOfficer?.isOwner) return;
+            try {
+                await updateDoc(doc(db, "oficiais", targetUid), {
+                    status: newStatus,
+                    atualizadoPor: currentOfficer.nome,
+                    atualizadoEm: new Date().toISOString()
+                });
+                showModal("Status Atualizado", `O acesso do oficial foi alterado para <strong>${newStatus.toUpperCase()}</strong>.`, "success");
+            } catch (err) {
+                showModal("Erro", `Falha ao atualizar status: ${err.code || err.message}`, "error");
+            }
+        };
+
+        window.changeOfficerRole = async (targetUid, newRole) => {
+            if (!currentOfficer?.isOwner) return;
+            try {
+                await updateDoc(doc(db, "oficiais", targetUid), {
+                    role: newRole,
+                    atualizadoPor: currentOfficer.nome,
+                    atualizadoEm: new Date().toISOString()
+                });
+                showModal("Patente Atualizada", `A patente do oficial foi alterada para <strong>${newRole}</strong>.`, "success");
+            } catch (err) {
+                showModal("Erro", `Falha ao alterar patente: ${err.code || err.message}`, "error");
+            }
+        };
+    </script>
+</body>
+</html>
